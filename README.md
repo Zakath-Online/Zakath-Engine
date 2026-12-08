@@ -22,6 +22,7 @@
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="docs/calculation-flow.md">Calculation flow</a> ·
   <a href="docs/methodology-model.md">Methodology model</a> ·
+  <a href="docs/issue-codes.md">Issue codes</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="https://github.com/Zakath-Online/.github/discussions">Discussions</a>
 </p>
@@ -89,7 +90,7 @@ src/
 tests/
   unit/ integration/ methodology/ fixtures/
 examples/         runnable usage example
-docs/             architecture, calculation flow, methodology model
+docs/             architecture, calculation flow, methodology model, issue codes
 ```
 
 ## Prerequisites
@@ -124,10 +125,10 @@ pnpm install   # also builds dist/ via the prepare script
 import { calculateZakat } from '@zakath-online/engine';
 
 const result = calculateZakat(input, methodology, { rounding: { mode: 'half_up' } });
-if (result.status === 'blocked') console.log(result.issues);
+if (result.status === 'blocked') console.log(result.issues); // see docs/issue-codes.md
 ```
 
-See the [runnable examples](examples/README.md) (`pnpm examples`), [docs/calculation-flow.md](docs/calculation-flow.md) and [docs/methodology-model.md](docs/methodology-model.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
+See the [runnable examples](examples/README.md) (`pnpm examples`), [docs/calculation-flow.md](docs/calculation-flow.md), [docs/methodology-model.md](docs/methodology-model.md) and [docs/issue-codes.md](docs/issue-codes.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
 
 ## Testing
 
