@@ -1,0 +1,81 @@
+import {
+  ASSET_CATEGORIES,
+  LIABILITY_CATEGORIES,
+  type CalculationInput,
+  type Issue,
+  type MonetaryAmount,
+} from '../types/index.js';
+import { isCurrencyCode } from '../utils/currency.js';
+import { isIsoDate, parseIsoDateTime } from '../utils/dates.js';
+import { isDecimalString, toDecimal } from '../utils/decimal.js';
+
+function bad(path: string, message: string): Issue {
+  return { code: 'INVALID_INPUT', severity: 'error', path, message };
+}
+
+function checkAmount(value: MonetaryAmount, path: string, issues: Issue[]): void {
+  if (!isDecimalString(value.amount)) {
+    issues.push(bad(`${path}.amount`, 'Amount must be a plain decimal string.'));
+  } else if (toDecimal(value.amount).lt(0)) {
+    issues.push(bad(`${path}.amount`, 'Amount cannot be negative.'));
+  }
+  if (!isCurrencyCode(value.currency)) {
+    issues.push(bad(`${path}.currency`, 'Currency must be an ISO 4217 code.'));
+  }
+}
+
+/** Structural validation of calculation input. Returns all problems found, not just the first. */
+export function validateInput(input: CalculationInput): Issue[] {
+  const issues: Issue[] = [];
+  if (!isIsoDate(input.assessmentDate)) {
+    issues.push(bad('assessmentDate', 'Assessment date must be YYYY-MM-DD.'));
+  }
+  if (!isCurrencyCode(input.baseCurrency)) {
+    issues.push(bad('baseCurrency', 'Base currency must be an ISO 4217 code.'));
+  }
+
+  const ids = new Set<string>();
+  const checkId = (id: string, path: string): void => {
+    if (!id) issues.push(bad(path, 'Entry id is required.'));
+    else if (ids.has(id)) issues.push(bad(path, `Duplicate entry id "${id}".`));
+    ids.add(id);
+  };
+
+  input.assets.forEach((a, i) => {
+    const path = `assets.${i}`;
+    checkId(a.id, `${path}.id`);
+    if (!ASSET_CATEGORIES.includes(a.category))
+      issues.push(bad(`${path}.category`, 'Unknown asset category.'));
+    checkAmount(a.value, `${path}.value`, issues);
+  });
+  input.liabilities.forEach((l, i) => {
+    const path = `liabilities.${i}`;
+    checkId(l.id, `${path}.id`);
+    if (!LIABILITY_CATEGORIES.includes(l.category))
+      issues.push(bad(`${path}.category`, 'Unknown liability category.'));
+    checkAmount(l.value, `${path}.value`, issues);
+  });
+
+  input.exchangeRates?.forEach((r, i) => {
+    const path = `exchangeRates.${i}`;
+    if (!isCurrencyCode(r.base) || !isCurrencyCode(r.quote))
+      issues.push(bad(path, 'Invalid currency pair.'));
+    if (!isDecimalString(r.rate))
+      issues.push(bad(`${path}.rate`, 'Rate must be a decimal string.'));
+    if (!parseIsoDateTime(r.asOf))
+      issues.push(bad(`${path}.asOf`, 'asOf must be an ISO date-time with timezone.'));
+  });
+  input.metalPrices?.forEach((p, i) => {
+    const path = `metalPrices.${i}`;
+    if (!isDecimalString(p.pricePerGram) || toDecimal(p.pricePerGram).lte(0)) {
+      issues.push(bad(`${path}.pricePerGram`, 'Price must be a positive decimal string.'));
+    }
+    if (!isCurrencyCode(p.currency)) issues.push(bad(`${path}.currency`, 'Invalid currency.'));
+    if (!parseIsoDateTime(p.asOf))
+      issues.push(bad(`${path}.asOf`, 'asOf must be an ISO date-time with timezone.'));
+  });
+  if (input.hawl?.startDate !== undefined && !isIsoDate(input.hawl.startDate)) {
+    issues.push(bad('hawl.startDate', 'Hawl start date must be YYYY-MM-DD.'));
+  }
+  return issues;
+}
