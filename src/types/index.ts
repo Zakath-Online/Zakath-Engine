@@ -153,13 +153,13 @@ export type HawlRule =
   | { mode: 'unresolved'; note: string };
 
 export interface MethodologyConfig {
-  /** Stable identifier from zakath-methodologies, e.g. "ZO-M-0001". */
+  /** Stable identifier from Zakath-Methodologies, e.g. "ZO-M-0001". */
   id: string;
   /** Semantic version of this methodology configuration. */
   version: string;
   title: string;
   status: MethodologyStatus;
-  /** Link to the specification document in zakath-methodologies. */
+  /** Link to the specification document in Zakath-Methodologies. */
   specificationRef: string;
   /** Rate applied to net zakatable wealth, as a decimal (configured, never assumed). */
   rate: DecimalString;

@@ -9,7 +9,7 @@ export type HawlOutcome =
  * Only user attestation is implemented: the engine records the user's declaration and
  * does not compute elapsed time. TODO(hawl): calendar-based tracking (lunar vs solar year,
  * handling of wealth dipping below nisab mid-year) needs a reviewed specification in
- * zakath-methodologies before it can be implemented.
+ * Zakath-Methodologies before it can be implemented.
  */
 export function evaluateHawl(
   rule: HawlRule,
