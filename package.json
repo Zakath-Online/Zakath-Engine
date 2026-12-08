@@ -50,7 +50,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "example": "pnpm build && node examples/basic-calculation.mjs",
-    "examples": "pnpm build && node examples/basic-calculation.mjs && node examples/below-nisab.mjs && node examples/hawl-not-complete.mjs && node examples/blocked-unresolved.mjs && node examples/stale-valuation.mjs && node examples/weight-based-gold.mjs",
+    "examples": "pnpm build && node examples/basic-calculation.mjs && node examples/below-nisab.mjs && node examples/hawl-not-complete.mjs && node examples/blocked-unresolved.mjs && node examples/stale-valuation.mjs && node examples/weight-based-gold.mjs && node examples/security-holding.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
   },
   "dependencies": {

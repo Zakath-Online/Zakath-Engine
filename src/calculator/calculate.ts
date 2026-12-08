@@ -17,11 +17,13 @@ import type {
   MethodologyConfig,
   MetalPrice,
   RoundingOptions,
+  SecurityPrice,
 } from '../types/index.js';
 import { minorUnitsFor } from '../utils/currency.js';
 import { roundTo, sum, toDecimal, toPlain, type Dec } from '../utils/decimal.js';
 import { convertToBase, type ValuationContext } from '../valuations/convert.js';
 import { valueMetalWeight } from '../valuations/metal.js';
+import { valueSecurityHolding } from '../valuations/security.js';
 import { ENGINE_VERSION, RESULT_SCHEMA_VERSION } from '../version.js';
 import { validateInput } from './validate-input.js';
 
@@ -84,10 +86,12 @@ type Entry = { kind: 'asset'; entry: AssetEntry } | { kind: 'liability'; entry: 
 interface LineContext {
   ctx: ValuationContext;
   metalPrices: readonly MetalPrice[];
+  securityPrices: readonly SecurityPrice[];
   methodology: MethodologyConfig | null;
   issues: Issue[];
   ratesUsed: Set<ExchangeRate>;
   metalPricesUsed: Set<MetalPrice>;
+  securityPricesUsed: Set<SecurityPrice>;
 }
 
 /** Values an entry in the base currency, filling in the breakdown line as it goes. */
@@ -124,6 +128,30 @@ function valueEntry(
       provider: price.source.provider,
     };
     lc.metalPricesUsed.add(price);
+    if (v.rateUsed) lc.ratesUsed.add(v.rateUsed);
+    return v.value;
+  }
+
+  const holding = item.kind === 'asset' ? item.entry.holding : undefined;
+  if (holding) {
+    line.holding = holding;
+    const v = valueSecurityHolding(holding, lc.securityPrices, lc.ctx, `${path}.holding`);
+    if (!v.ok) {
+      lc.issues.push(v.issue);
+      return undefined;
+    }
+    const { price } = v;
+    line.original = {
+      amount: toPlain(toDecimal(price.price).times(toDecimal(holding.quantity))),
+      currency: price.currency,
+    };
+    line.securityValuation = {
+      price: price.price,
+      currency: price.currency,
+      asOf: price.asOf,
+      provider: price.source.provider,
+    };
+    lc.securityPricesUsed.add(price);
     if (v.rateUsed) lc.ratesUsed.add(v.rateUsed);
     return v.value;
   }
@@ -193,6 +221,7 @@ export function calculateZakat(
   const issues: Issue[] = [];
   const ratesUsed = new Set<ExchangeRate>();
   const metalPricesUsed = new Set<MetalPrice>();
+  const securityPricesUsed = new Set<SecurityPrice>();
 
   const result = (
     status: CalculationStatus,
@@ -211,7 +240,11 @@ export function calculateZakat(
     totals: {},
     breakdown: [],
     issues,
-    valuationsUsed: { exchangeRates: [...ratesUsed], metalPrices: [...metalPricesUsed] },
+    valuationsUsed: {
+      exchangeRates: [...ratesUsed],
+      metalPrices: [...metalPricesUsed],
+      securityPrices: [...securityPricesUsed],
+    },
     ...extra,
   });
 
@@ -231,10 +264,12 @@ export function calculateZakat(
   const lc: LineContext = {
     ctx,
     metalPrices: input.metalPrices ?? [],
+    securityPrices: input.securityPrices ?? [],
     methodology: usable,
     issues,
     ratesUsed,
     metalPricesUsed,
+    securityPricesUsed,
   };
   const assets = input.assets.map((entry, i) => buildLine({ kind: 'asset', entry }, i, lc));
   const liabilities = input.liabilities.map((entry, i) =>

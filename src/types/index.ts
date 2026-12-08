@@ -58,6 +58,14 @@ export interface MetalWeight {
   grams: DecimalString;
 }
 
+/** A quantity of a security, valued from a supplied `SecurityPrice`. */
+export interface SecurityHolding {
+  /** Instrument identifier, matched exactly against `SecurityPrice.instrument`. */
+  instrument: string;
+  /** Number of units held. Fractional units are allowed. */
+  quantity: DecimalString;
+}
+
 interface AssetEntryBase {
   /** Caller-supplied identifier, unique within a calculation. */
   id: string;
@@ -66,11 +74,16 @@ interface AssetEntryBase {
 }
 
 /**
- * An asset, given either as a market `value` or, for gold and silver, as a `weight`
- * valued from timestamped `metalPrices`. Exactly one of the two must be present.
+ * An asset, given as exactly one of: a market `value`; for gold and silver, a `weight`
+ * valued from timestamped `metalPrices`; or, for shares and investments, a `holding`
+ * valued from timestamped `securityPrices`.
  */
 export type AssetEntry = AssetEntryBase &
-  ({ value: MonetaryAmount; weight?: never } | { weight: MetalWeight; value?: never });
+  (
+    | { value: MonetaryAmount; weight?: never; holding?: never }
+    | { weight: MetalWeight; value?: never; holding?: never }
+    | { holding: SecurityHolding; value?: never; weight?: never }
+  );
 
 export interface LiabilityEntry {
   id: string;
@@ -106,6 +119,17 @@ export interface MetalPrice {
   metal: Metal;
   /** Price of one gram of the reference purity defined by the methodology. */
   pricePerGram: DecimalString;
+  currency: CurrencyCode;
+  asOf: IsoDateTime;
+  source: ValuationSource;
+}
+
+/** Structurally compatible with `SecurityPriceQuote` in Zakath-Integrations. */
+export interface SecurityPrice {
+  /** Exchange-qualified symbol or ISIN. */
+  instrument: string;
+  /** Price of one unit. */
+  price: DecimalString;
   currency: CurrencyCode;
   asOf: IsoDateTime;
   source: ValuationSource;
@@ -197,6 +221,7 @@ export interface CalculationInput {
   liabilities: LiabilityEntry[];
   exchangeRates?: ExchangeRate[];
   metalPrices?: MetalPrice[];
+  securityPrices?: SecurityPrice[];
   hawl?: HawlDeclaration;
 }
 
@@ -235,6 +260,7 @@ export type IssueCode =
   | 'EXCHANGE_RATE_MISSING'
   | 'VALUATION_STALE'
   | 'METAL_PRICE_MISSING'
+  | 'SECURITY_PRICE_MISSING'
   | 'CURRENCY_MINOR_UNITS_UNKNOWN';
 
 export interface Issue {
@@ -261,8 +287,9 @@ export interface BreakdownLine {
   category: AssetCategory | LiabilityCategory;
   label?: string;
   /**
-   * The entry's monetary value. For weight-based entries this is the weight valued at the
-   * metal price, in the price's currency; it is absent if no usable price was supplied.
+   * The entry's monetary value. For weight- and quantity-based entries this is the weight
+   * or quantity valued at the supplied price, in the price's currency; it is absent if no
+   * usable price was supplied.
    */
   original?: MonetaryAmount;
   /** The weight supplied, for weight-based entries. */
@@ -270,6 +297,15 @@ export interface BreakdownLine {
   /** The metal price used to value a weight-based entry. */
   metalValuation?: {
     pricePerGram: DecimalString;
+    currency: CurrencyCode;
+    asOf: IsoDateTime;
+    provider: string;
+  };
+  /** The holding supplied, for quantity-based entries. */
+  holding?: SecurityHolding;
+  /** The security price used to value a quantity-based entry. */
+  securityValuation?: {
+    price: DecimalString;
     currency: CurrencyCode;
     asOf: IsoDateTime;
     provider: string;
@@ -311,5 +347,9 @@ export interface CalculationResult {
   breakdown: BreakdownLine[];
   issues: Issue[];
   /** Every valuation the calculation relied on, for reproducibility. */
-  valuationsUsed: { exchangeRates: ExchangeRate[]; metalPrices: MetalPrice[] };
+  valuationsUsed: {
+    exchangeRates: ExchangeRate[];
+    metalPrices: MetalPrice[];
+    securityPrices: SecurityPrice[];
+  };
 }

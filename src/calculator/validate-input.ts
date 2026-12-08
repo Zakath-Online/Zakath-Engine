@@ -27,15 +27,36 @@ function checkAmount(value: MonetaryAmount, path: string, issues: Issue[]): void
   }
 }
 
+function checkHolding(asset: AssetEntry, path: string, issues: Issue[]): void {
+  const { holding } = asset;
+  if (holding === undefined) return;
+  if (asset.category !== 'shares_and_investments') {
+    issues.push(
+      bad(`${path}.holding`, 'A holding must use the "shares_and_investments" category.'),
+    );
+  }
+  if (typeof holding.instrument !== 'string' || holding.instrument.trim() === '') {
+    issues.push(bad(`${path}.holding.instrument`, 'Instrument is required.'));
+  }
+  if (!isDecimalString(holding.quantity)) {
+    issues.push(bad(`${path}.holding.quantity`, 'Quantity must be a plain decimal string.'));
+  } else if (toDecimal(holding.quantity).lt(0)) {
+    issues.push(bad(`${path}.holding.quantity`, 'Quantity cannot be negative.'));
+  }
+}
+
 function checkAssetValue(asset: AssetEntry, path: string, issues: Issue[]): void {
-  const hasValue = asset.value !== undefined;
-  const hasWeight = asset.weight !== undefined;
-  if (hasValue === hasWeight) {
-    issues.push(bad(path, 'An asset needs exactly one of value or weight.'));
+  const given = [asset.value, asset.weight, asset.holding].filter((v) => v !== undefined);
+  if (given.length !== 1) {
+    issues.push(bad(path, 'An asset needs exactly one of value, weight or holding.'));
     return;
   }
   if (asset.value !== undefined) {
     checkAmount(asset.value, `${path}.value`, issues);
+    return;
+  }
+  if (asset.holding !== undefined) {
+    checkHolding(asset, path, issues);
     return;
   }
   const { weight } = asset;
@@ -101,6 +122,18 @@ export function validateInput(input: CalculationInput): Issue[] {
     const path = `metalPrices.${i}`;
     if (!isDecimalString(p.pricePerGram) || toDecimal(p.pricePerGram).lte(0)) {
       issues.push(bad(`${path}.pricePerGram`, 'Price must be a positive decimal string.'));
+    }
+    if (!isCurrencyCode(p.currency)) issues.push(bad(`${path}.currency`, 'Invalid currency.'));
+    if (!parseIsoDateTime(p.asOf))
+      issues.push(bad(`${path}.asOf`, 'asOf must be an ISO date-time with timezone.'));
+  });
+  input.securityPrices?.forEach((p, i) => {
+    const path = `securityPrices.${i}`;
+    if (typeof p.instrument !== 'string' || p.instrument.trim() === '') {
+      issues.push(bad(`${path}.instrument`, 'Instrument is required.'));
+    }
+    if (!isDecimalString(p.price) || toDecimal(p.price).lte(0)) {
+      issues.push(bad(`${path}.price`, 'Price must be a positive decimal string.'));
     }
     if (!isCurrencyCode(p.currency)) issues.push(bad(`${path}.currency`, 'Invalid currency.'));
     if (!parseIsoDateTime(p.asOf))

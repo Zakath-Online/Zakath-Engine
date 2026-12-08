@@ -28,7 +28,7 @@ flowchart TD
 | ----------------------- | ----------------------------------------------- | ----------------------------------------------- |
 | `types`                 | Public contracts                                | Declares the shape of rules, never their values |
 | `utils`                 | Decimal arithmetic, ISO 4217 minor units, dates | No                                              |
-| `valuations`            | Currency conversion, staleness                  | No                                              |
+| `valuations`            | Conversion, staleness, metal and security value | No                                              |
 | `assets`, `liabilities` | Apply the configured treatment                  | Applies only what the config says               |
 | `nisab`                 | Threshold = configured grams × supplied price   | Weights come from the config                    |
 | `hawl`                  | Records the user's attestation                  | Calendar logic is a TODO pending review         |

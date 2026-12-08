@@ -63,7 +63,7 @@ The engine is framework-independent and has one runtime dependency, [`decimal.js
 | Detailed breakdown and category summaries                                                                  | Implemented               |
 | Structural validation of methodology configs                                                               | Implemented               |
 | Weight-based gold and silver entries valued from timestamped metal prices                                  | Implemented               |
-| Quantity-based valuation (units of shares)                                                                 | Planned                   |
+| Quantity-based security holdings valued from timestamped unit prices                                       | Implemented               |
 | Calendar-based hawl tracking (lunar or solar)                                                              | Awaiting scholarly review |
 | Category-specific rules (e.g. business inventory valuation, receivable collectability, share look-through) | Awaiting scholarly review |
 | Any registered methodology                                                                                 | Awaiting scholarly review |
@@ -82,7 +82,7 @@ src/
   nisab/          nisab threshold from metal weights and prices
   hawl/           hawl evaluation (user attestation only)
   methodologies/  methodology validation and the (empty) registry
-  valuations/     currency conversion and freshness checks
+  valuations/     conversion, freshness, metal and security valuation
   breakdown/      category summaries for presentation layers
   types/          public type contracts
   utils/          decimal, currency and date helpers
