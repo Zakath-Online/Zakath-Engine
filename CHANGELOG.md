@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 
-- Initial repository scaffolding, tooling, CI and documentation.
+- `calculateZakat` with fail-closed methodology configuration, nisab, hawl attestation and line-by-line breakdown.
+- Decimal-safe currency conversion with freshness checks on exchange rates and metal prices.
+- Structural validation of methodology configurations; empty methodology registry.
+- Unit, integration and methodology tests with a synthetic fixture.
+- CI, CodeQL, OpenSSF Scorecard, dependency review and Dependabot.
+
+[Unreleased]: https://github.com/Zakath-Online/Zakath-Engine/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Zakath-Online/Zakath-Engine/releases/tag/v0.1.0
