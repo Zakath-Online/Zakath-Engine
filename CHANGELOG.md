@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Example scenarios for `below_nisab`, `hawl_not_complete` and two kinds of `blocked` result, with a shared illustrative methodology and a `pnpm examples` script.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
