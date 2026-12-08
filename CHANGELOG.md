@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Gold and silver assets can be entered by `weight` (grams), valued from the supplied `metalPrices` with the usual freshness checks. The breakdown records the weight and the price used.
-
+- Shares and investments can be entered as a `holding` (instrument and quantity), valued from the supplied `securityPrices` with the same freshness and conversion rules. `SecurityPrice` is structurally compatible with `SecurityPriceQuote` in Zakath-Integrations, and prices used are listed in `valuationsUsed.securityPrices`. How shares are treated remains a methodology question.
 - Example scenarios for `below_nisab`, `hawl_not_complete` and two kinds of `blocked` result, with a shared illustrative methodology and a `pnpm examples` script.
 
 ### Fixed
