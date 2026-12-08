@@ -114,6 +114,7 @@ pnpm install   # also builds dist/ via the prepare script
 | `pnpm format` / `pnpm format:check` | Prettier                                       |
 | `pnpm test` / `pnpm test:watch`     | Vitest                                         |
 | `pnpm example`                      | Build and run `examples/basic-calculation.mjs` |
+| `pnpm examples`                     | Build and run every example scenario           |
 | `pnpm check`                        | Everything CI runs                             |
 
 ## Usage
@@ -125,7 +126,7 @@ const result = calculateZakat(input, methodology, { rounding: { mode: 'half_up' 
 if (result.status === 'blocked') console.log(result.issues);
 ```
 
-See [examples/basic-calculation.mjs](examples/basic-calculation.mjs), [docs/calculation-flow.md](docs/calculation-flow.md) and [docs/methodology-model.md](docs/methodology-model.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
+See the [runnable examples](examples/README.md) (`pnpm examples`), [docs/calculation-flow.md](docs/calculation-flow.md) and [docs/methodology-model.md](docs/methodology-model.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
 
 ## Testing
 
