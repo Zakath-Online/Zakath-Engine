@@ -7,7 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Gold and silver assets can be entered by `weight` (grams), valued from the supplied `metalPrices` with the usual freshness checks. The breakdown records the weight and the price used.
+
 - Example scenarios for `below_nisab`, `hawl_not_complete` and two kinds of `blocked` result, with a shared illustrative methodology and a `pnpm examples` script.
+
+### Fixed
+
+- Exchange rates used to convert metal prices are now listed in `valuationsUsed`.
 
 ## [0.1.0] - 2026-12-09
 
