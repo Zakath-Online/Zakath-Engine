@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it using the metadata below.
+type: software
+title: 'Zakath-Engine'
+abstract: 'Deterministic, methodology-driven Zakat calculation engine.'
+authors:
+  - name: Zakath Online contributors
+repository-code: https://github.com/Zakath-Online/Zakath-Engine
+url: https://zakath.online
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - zakat
+  - zakah
+  - islamic-finance
+  - calculation-engine
+  - typescript
