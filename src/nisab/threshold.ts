@@ -1,40 +1,10 @@
 import type { Issue, Metal, MetalPrice, NisabRule } from '../types/index.js';
-import { checkFreshness, convertToBase, type ValuationContext } from '../valuations/convert.js';
-import { toDecimal, type Dec } from '../utils/decimal.js';
+import type { Dec } from '../utils/decimal.js';
+import type { ValuationContext } from '../valuations/convert.js';
+import { valueMetalWeight } from '../valuations/metal.js';
 
 export type NisabOutcome =
   { ok: true; threshold: Dec; pricesUsed: MetalPrice[] } | { ok: false; issues: Issue[] };
-
-function metalValue(
-  metal: Metal,
-  grams: string,
-  prices: readonly MetalPrice[],
-  ctx: ValuationContext,
-): { ok: true; value: Dec; price: MetalPrice } | { ok: false; issue: Issue } {
-  const path = `metalPrices.${metal}`;
-  const price = prices.find((p) => p.metal === metal);
-  if (!price) {
-    return {
-      ok: false,
-      issue: {
-        code: 'METAL_PRICE_MISSING',
-        severity: 'error',
-        path,
-        message: `A ${metal} price is required for nisab.`,
-      },
-    };
-  }
-  const stale = checkFreshness(price.asOf, ctx, path, `${metal} price`);
-  if (stale) return { ok: false, issue: stale };
-
-  const perGram = convertToBase(
-    { amount: price.pricePerGram, currency: price.currency },
-    ctx,
-    path,
-  );
-  if (!perGram.ok) return perGram;
-  return { ok: true, value: perGram.value.times(toDecimal(grams)), price };
-}
 
 /**
  * Computes the nisab threshold in the base currency from the methodology's rule and
@@ -61,7 +31,7 @@ export function computeNisabThreshold(
       });
       continue;
     }
-    const r = metalValue(metal, grams, prices, ctx);
+    const r = valueMetalWeight(metal, grams, prices, ctx, `metalPrices.${metal}`, 'nisab');
     if (r.ok) values.push(r);
     else issues.push(r.issue);
   }
