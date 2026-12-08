@@ -1,12 +1,12 @@
 # Methodology model
 
-A `MethodologyConfig` is the machine-readable form of a specification published in [zakath-methodologies](https://github.com/Zakath-Online/zakath-methodologies). The engine is only as correct as the methodology it is given.
+A `MethodologyConfig` is the machine-readable form of a specification published in [Zakath-Methodologies](https://github.com/Zakath-Online/Zakath-Methodologies). The engine is only as correct as the methodology it is given.
 
 ## Fields
 
 | Field                | Meaning                                                                                                                                 |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                 | Stable identifier assigned in zakath-methodologies (e.g. `ZO-M-0001`)                                                                   |
+| `id`                 | Stable identifier assigned in Zakath-Methodologies (e.g. `ZO-M-0001`)                                                                   |
 | `version`            | Semantic version; any change in values means a new version                                                                              |
 | `status`             | `proposed`, `under_review`, `approved` or `deprecated`                                                                                  |
 | `specificationRef`   | Link to the specification document                                                                                                      |
@@ -29,11 +29,11 @@ stateDiagram-v2
   approved --> deprecated
 ```
 
-The status in a config must match the status recorded in zakath-methodologies. Only `approved` methodologies produce `authoritative: true` results.
+The status in a config must match the status recorded in Zakath-Methodologies. Only `approved` methodologies produce `authoritative: true` results.
 
 ## Registering a methodology
 
-1. The specification is approved under the zakath-methodologies [review process](https://github.com/Zakath-Online/zakath-methodologies/blob/main/governance/review-process.md).
+1. The specification is approved under the Zakath-Methodologies [review process](https://github.com/Zakath-Online/Zakath-Methodologies/blob/main/governance/review-process.md).
 2. A PR adds the config to `src/methodologies/registry.ts`, links the approved specification, and adds methodology tests under `tests/methodology/` that encode the worked examples from the specification.
 3. The test asserting an empty registry is removed in the same PR, on purpose.
 4. `ENGINE_VERSION` is bumped and the change is recorded in `CHANGELOG.md`.

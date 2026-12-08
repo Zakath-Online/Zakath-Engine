@@ -42,7 +42,7 @@ flowchart TD
 
 ## Open questions (awaiting scholarly review)
 
-These are deliberately **not** implemented. Each one needs a specification in zakath-methodologies:
+These are deliberately **not** implemented. Each one needs a specification in Zakath-Methodologies:
 
 - How hawl is counted (lunar or solar year), and what happens when wealth falls below nisab mid-year.
 - Valuation basis for business inventory (cost, market or sale value).
