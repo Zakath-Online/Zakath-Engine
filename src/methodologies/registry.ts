@@ -4,7 +4,7 @@ import type { MethodologyConfig } from '../types/index.js';
  * Methodologies shipped with the engine.
  *
  * Intentionally empty. A methodology is added here only after its specification has been
- * published in zakath-methodologies and has passed the review process described there.
+ * published in Zakath-Methodologies and has passed the review process described there.
  * See docs/methodology-model.md.
  */
 export const REGISTERED_METHODOLOGIES: readonly MethodologyConfig[] = [];

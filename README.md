@@ -1,12 +1,38 @@
-# zakath-engine
+<div align="center">
 
-A deterministic, methodology-driven Zakat calculation engine written in TypeScript. It is part of [Zakath Online](https://github.com/Zakath-Online).
+<a href="https://docs.zakath.online/engine"><img src=".github/assets/banner.png" alt="Zakath-Engine, the calculation engine" width="100%"></a>
 
-> **Status: development preview (v0.1.0).** The engine's mechanics are implemented and tested. **No methodology has completed scholarly review yet**, so the engine ships with no registered methodology and every result it produces has `authoritative: false`. Do not use it to make religious decisions.
+<h1>Zakath-Engine</h1>
+
+<p><strong>A deterministic, methodology-driven Zakat calculation engine in TypeScript.</strong></p>
+
+<p>
+  <a href="https://github.com/Zakath-Online/Zakath-Engine/actions/workflows/ci.yml"><img src="https://github.com/Zakath-Online/Zakath-Engine/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-0f5132" alt="Licence: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0-0b3d2e" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/TypeScript-strict-0b3d2e?logo=typescript&logoColor=white" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/runtime%20deps-1-0b3d2e" alt="One runtime dependency">
+  <img src="https://img.shields.io/badge/methodology-awaiting%20review-c9a227" alt="Methodology awaiting review">
+</p>
+
+<p>
+  <a href="https://docs.zakath.online/engine"><strong>Documentation</strong></a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/calculation-flow.md">Calculation flow</a> ·
+  <a href="docs/methodology-model.md">Methodology model</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Development preview (v0.1.0).** The engine's mechanics are implemented and tested. **No methodology has completed scholarly review yet**, so the engine ships with no registered methodology and every result it produces has `authoritative: false`. Do not use it to make religious decisions.
 
 ## Purpose
 
-`zakath-engine` turns a user's declared wealth, liabilities and valuation data into a reproducible Zakat calculation. It has no religious rules of its own: every ruling-dependent parameter comes from an explicit **methodology configuration** that is specified and reviewed in [zakath-methodologies](https://github.com/Zakath-Online/zakath-methodologies). That includes the rate, how each asset category is treated, whether each liability is deductible, the nisab basis and how hawl is handled.
+`Zakath-Engine` turns a user's declared wealth, liabilities and valuation data into a reproducible Zakat calculation. It has no religious rules of its own: every ruling-dependent parameter comes from an explicit **methodology configuration** that is specified and reviewed in [Zakath-Methodologies](https://github.com/Zakath-Online/Zakath-Methodologies). That includes the rate, how each asset category is treated, whether each liability is deductible, the nisab basis and how hawl is handled.
 
 The engine is framework-independent and has one runtime dependency, [`decimal.js`](https://github.com/MikeMcl/decimal.js). It can be used by the Zakath Online website, a future API, or any third party.
 
@@ -70,8 +96,8 @@ docs/             architecture, calculation flow, methodology model
 ## Local setup
 
 ```powershell
-gh repo clone Zakath-Online/zakath-engine
-cd zakath-engine
+git clone https://github.com/Zakath-Online/Zakath-Engine.git
+cd Zakath-Engine
 pnpm install   # also builds dist/ via the prepare script
 ```
 
@@ -96,7 +122,7 @@ const result = calculateZakat(input, methodology, { rounding: { mode: 'half_up' 
 if (result.status === 'blocked') console.log(result.issues);
 ```
 
-See [examples/basic-calculation.mjs](examples/basic-calculation.mjs), [docs/calculation-flow.md](docs/calculation-flow.md) and [docs/methodology-model.md](docs/methodology-model.md). The package is not yet published to npm; the release process is tracked in [zakath-docs](https://github.com/Zakath-Online/zakath-docs).
+See [examples/basic-calculation.mjs](examples/basic-calculation.mjs), [docs/calculation-flow.md](docs/calculation-flow.md) and [docs/methodology-model.md](docs/methodology-model.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
 
 ## Testing
 
@@ -104,7 +130,7 @@ Tests use a **synthetic fixture methodology** with deliberately arbitrary values
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [organisation contribution guide](https://github.com/Zakath-Online/.github/blob/main/CONTRIBUTING.md). Changes that affect religious treatment start as a proposal in [zakath-methodologies](https://github.com/Zakath-Online/zakath-methodologies), not as code.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [organisation contribution guide](https://github.com/Zakath-Online/.github/blob/main/CONTRIBUTING.md). Changes that affect religious treatment start as a proposal in [Zakath-Methodologies](https://github.com/Zakath-Online/Zakath-Methodologies), not as code.
 
 ## Licence
 
@@ -114,10 +140,15 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [organisation contribution guide
 
 Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-## Related repositories
+## The Zakath Online ecosystem
 
-- [zakath-methodologies](https://github.com/Zakath-Online/zakath-methodologies): scholarly basis and methodology specifications
-- [zakath-web](https://github.com/Zakath-Online/zakath-web): website and calculator UI
-- [zakath-integrations](https://github.com/Zakath-Online/zakath-integrations): price and exchange-rate providers
-- [zakath-docs](https://github.com/Zakath-Online/zakath-docs): ecosystem documentation
-- [.github](https://github.com/Zakath-Online/.github): organisation policies and templates
+| Repository                                                                    | Role                                                                        |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Zakath-Engine**                                                             | This calculation engine                                                     |
+| [Zakath-Methodologies](https://github.com/Zakath-Online/Zakath-Methodologies) | Scholarly basis and methodology specifications                              |
+| [Zakath-Web](https://github.com/Zakath-Online/Zakath-Web)                     | Website and calculator at [zakath.online](https://zakath.online)            |
+| [Zakath-Integrations](https://github.com/Zakath-Online/Zakath-Integrations)   | Metal price and exchange-rate providers                                     |
+| [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs)                   | Ecosystem documentation at [docs.zakath.online](https://docs.zakath.online) |
+| [.github](https://github.com/Zakath-Online/.github)                           | Organisation policies and templates                                         |
+
+<div align="center"><sub>Built in the open by Zakath Online contributors.</sub></div>
