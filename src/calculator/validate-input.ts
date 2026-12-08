@@ -1,6 +1,7 @@
 import {
   ASSET_CATEGORIES,
   LIABILITY_CATEGORIES,
+  type AssetEntry,
   type CalculationInput,
   type Issue,
   type MonetaryAmount,
@@ -8,6 +9,8 @@ import {
 import { isCurrencyCode } from '../utils/currency.js';
 import { isIsoDate, parseIsoDateTime } from '../utils/dates.js';
 import { isDecimalString, toDecimal } from '../utils/decimal.js';
+
+const METALS: readonly string[] = ['gold', 'silver'];
 
 function bad(path: string, message: string): Issue {
   return { code: 'INVALID_INPUT', severity: 'error', path, message };
@@ -21,6 +24,35 @@ function checkAmount(value: MonetaryAmount, path: string, issues: Issue[]): void
   }
   if (!isCurrencyCode(value.currency)) {
     issues.push(bad(`${path}.currency`, 'Currency must be an ISO 4217 code.'));
+  }
+}
+
+function checkAssetValue(asset: AssetEntry, path: string, issues: Issue[]): void {
+  const hasValue = asset.value !== undefined;
+  const hasWeight = asset.weight !== undefined;
+  if (hasValue === hasWeight) {
+    issues.push(bad(path, 'An asset needs exactly one of value or weight.'));
+    return;
+  }
+  if (asset.value !== undefined) {
+    checkAmount(asset.value, `${path}.value`, issues);
+    return;
+  }
+  const { weight } = asset;
+  if (!METALS.includes(weight.metal)) {
+    issues.push(bad(`${path}.weight.metal`, 'Metal must be gold or silver.'));
+  } else if (weight.metal !== asset.category) {
+    issues.push(
+      bad(
+        `${path}.weight.metal`,
+        `A ${weight.metal} weight must use the "${weight.metal}" category.`,
+      ),
+    );
+  }
+  if (!isDecimalString(weight.grams)) {
+    issues.push(bad(`${path}.weight.grams`, 'Grams must be a plain decimal string.'));
+  } else if (toDecimal(weight.grams).lt(0)) {
+    issues.push(bad(`${path}.weight.grams`, 'Grams cannot be negative.'));
   }
 }
 
@@ -46,7 +78,7 @@ export function validateInput(input: CalculationInput): Issue[] {
     checkId(a.id, `${path}.id`);
     if (!ASSET_CATEGORIES.includes(a.category))
       issues.push(bad(`${path}.category`, 'Unknown asset category.'));
-    checkAmount(a.value, `${path}.value`, issues);
+    checkAssetValue(a, path, issues);
   });
   input.liabilities.forEach((l, i) => {
     const path = `liabilities.${i}`;

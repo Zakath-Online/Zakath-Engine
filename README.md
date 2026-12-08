@@ -62,7 +62,8 @@ The engine is framework-independent and has one runtime dependency, [`decimal.js
 | Hawl by user attestation                                                                                   | Implemented               |
 | Detailed breakdown and category summaries                                                                  | Implemented               |
 | Structural validation of methodology configs                                                               | Implemented               |
-| Weight- and quantity-based valuation (grams of gold, units of shares)                                      | Planned                   |
+| Weight-based gold and silver entries valued from timestamped metal prices                                  | Implemented               |
+| Quantity-based valuation (units of shares)                                                                 | Planned                   |
 | Calendar-based hawl tracking (lunar or solar)                                                              | Awaiting scholarly review |
 | Category-specific rules (e.g. business inventory valuation, receivable collectability, share look-through) | Awaiting scholarly review |
 | Any registered methodology                                                                                 | Awaiting scholarly review |

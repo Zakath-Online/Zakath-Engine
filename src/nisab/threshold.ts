@@ -1,40 +1,11 @@
-import type { Issue, Metal, MetalPrice, NisabRule } from '../types/index.js';
-import { checkFreshness, convertToBase, type ValuationContext } from '../valuations/convert.js';
-import { toDecimal, type Dec } from '../utils/decimal.js';
+import type { ExchangeRate, Issue, Metal, MetalPrice, NisabRule } from '../types/index.js';
+import type { Dec } from '../utils/decimal.js';
+import type { ValuationContext } from '../valuations/convert.js';
+import { valueMetalWeight } from '../valuations/metal.js';
 
 export type NisabOutcome =
-  { ok: true; threshold: Dec; pricesUsed: MetalPrice[] } | { ok: false; issues: Issue[] };
-
-function metalValue(
-  metal: Metal,
-  grams: string,
-  prices: readonly MetalPrice[],
-  ctx: ValuationContext,
-): { ok: true; value: Dec; price: MetalPrice } | { ok: false; issue: Issue } {
-  const path = `metalPrices.${metal}`;
-  const price = prices.find((p) => p.metal === metal);
-  if (!price) {
-    return {
-      ok: false,
-      issue: {
-        code: 'METAL_PRICE_MISSING',
-        severity: 'error',
-        path,
-        message: `A ${metal} price is required for nisab.`,
-      },
-    };
-  }
-  const stale = checkFreshness(price.asOf, ctx, path, `${metal} price`);
-  if (stale) return { ok: false, issue: stale };
-
-  const perGram = convertToBase(
-    { amount: price.pricePerGram, currency: price.currency },
-    ctx,
-    path,
-  );
-  if (!perGram.ok) return perGram;
-  return { ok: true, value: perGram.value.times(toDecimal(grams)), price };
-}
+  | { ok: true; threshold: Dec; pricesUsed: MetalPrice[]; ratesUsed: ExchangeRate[] }
+  | { ok: false; issues: Issue[] };
 
 /**
  * Computes the nisab threshold in the base currency from the methodology's rule and
@@ -49,7 +20,7 @@ export function computeNisabThreshold(
     rule.basis === 'lower_of_gold_and_silver' ? ['gold', 'silver'] : [rule.basis];
 
   const issues: Issue[] = [];
-  const values: { value: Dec; price: MetalPrice }[] = [];
+  const values: { value: Dec; price: MetalPrice; rateUsed?: ExchangeRate }[] = [];
   for (const metal of metals) {
     const grams = metal === 'gold' ? rule.goldGrams : rule.silverGrams;
     if (grams === undefined) {
@@ -61,14 +32,19 @@ export function computeNisabThreshold(
       });
       continue;
     }
-    const r = metalValue(metal, grams, prices, ctx);
+    const r = valueMetalWeight(metal, grams, prices, ctx, `metalPrices.${metal}`, 'nisab');
     if (r.ok) values.push(r);
     else issues.push(r.issue);
   }
   if (issues.length > 0) return { ok: false, issues };
 
   const lowest = values.reduce((min, v) => (v.value.lt(min.value) ? v : min));
-  return { ok: true, threshold: lowest.value, pricesUsed: values.map((v) => v.price) };
+  return {
+    ok: true,
+    threshold: lowest.value,
+    pricesUsed: values.map((v) => v.price),
+    ratesUsed: values.flatMap((v) => (v.rateUsed ? [v.rateUsed] : [])),
+  };
 }
 
 export function meetsNisab(net: Dec, threshold: Dec, comparison: 'gte' | 'gt'): boolean {
