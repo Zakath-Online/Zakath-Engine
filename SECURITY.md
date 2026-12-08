@@ -11,6 +11,8 @@
 Report privately through GitHub's private vulnerability reporting:
 <https://github.com/Zakath-Online/Zakath-Engine/security/advisories/new>
 
+If you cannot use GitHub, email [security@zakath.online](mailto:security@zakath.online) instead.
+
 Please include:
 
 - a description of the issue and its impact;
