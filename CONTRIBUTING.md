@@ -1,4 +1,4 @@
-# Contributing to zakath-engine
+# Contributing to Zakath-Engine
 
 Thank you for helping. Please read the [organisation contribution guide](https://github.com/Zakath-Online/.github/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/Zakath-Online/.github/blob/main/CODE_OF_CONDUCT.md) first.
 
@@ -7,7 +7,7 @@ Thank you for helping. Please read the [organisation contribution guide](https:/
 | Change                                                                               | Where it starts                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mechanics: types, validation, valuation, rounding, performance, developer experience | An issue or PR here                                                                                                                                                                                        |
-| Religious treatment: rate, asset inclusion, deductibility, nisab, hawl               | A [methodology proposal](https://github.com/Zakath-Online/zakath-methodologies/blob/main/templates/methodology-proposal.md) in zakath-methodologies. Code follows only after the specification is reviewed |
+| Religious treatment: rate, asset inclusion, deductibility, nisab, hawl               | A [methodology proposal](https://github.com/Zakath-Online/Zakath-Methodologies/blob/main/templates/methodology-proposal.md) in Zakath-Methodologies. Code follows only after the specification is reviewed |
 
 PRs that encode a ruling without a reviewed specification will be closed with a pointer to the proposal process. This is not a judgement on the ruling; it is how we keep the engine trustworthy.
 
