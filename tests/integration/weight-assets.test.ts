@@ -79,7 +79,7 @@ describe('weight-based asset validation', () => {
       value: { amount: '1', currency: 'LKR' },
       weight: { metal: 'gold', grams: '1' },
     });
-    expect(r.issues[0]?.message).toMatch(/exactly one of value or weight/);
+    expect(r.issues[0]?.message).toMatch(/exactly one of value, weight or holding/);
   });
 
   it('rejects an asset with neither value nor weight', () => {
