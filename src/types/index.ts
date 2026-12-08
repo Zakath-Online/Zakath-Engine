@@ -48,18 +48,29 @@ export const LIABILITY_CATEGORIES = [
 ] as const;
 export type LiabilityCategory = (typeof LIABILITY_CATEGORIES)[number];
 
-export interface AssetEntry {
+/** A weight of gold or silver, valued from a supplied `MetalPrice`. */
+export interface MetalWeight {
+  metal: Metal;
+  /**
+   * Grams at the reference purity of the price used. No purity adjustment is applied:
+   * how purity counts is a methodology question.
+   */
+  grams: DecimalString;
+}
+
+interface AssetEntryBase {
   /** Caller-supplied identifier, unique within a calculation. */
   id: string;
   category: AssetCategory;
   label?: string;
-  /**
-   * Market value the user (or an integration) supplies for this asset.
-   * TODO(valuation): weight/quantity-based entries (grams of gold, units of shares)
-   * valued from timestamped prices are planned; see docs/methodology-model.md.
-   */
-  value: MonetaryAmount;
 }
+
+/**
+ * An asset, given either as a market `value` or, for gold and silver, as a `weight`
+ * valued from timestamped `metalPrices`. Exactly one of the two must be present.
+ */
+export type AssetEntry = AssetEntryBase &
+  ({ value: MonetaryAmount; weight?: never } | { weight: MetalWeight; value?: never });
 
 export interface LiabilityEntry {
   id: string;
@@ -249,7 +260,20 @@ export interface BreakdownLine {
   refId: string;
   category: AssetCategory | LiabilityCategory;
   label?: string;
-  original: MonetaryAmount;
+  /**
+   * The entry's monetary value. For weight-based entries this is the weight valued at the
+   * metal price, in the price's currency; it is absent if no usable price was supplied.
+   */
+  original?: MonetaryAmount;
+  /** The weight supplied, for weight-based entries. */
+  weight?: MetalWeight;
+  /** The metal price used to value a weight-based entry. */
+  metalValuation?: {
+    pricePerGram: DecimalString;
+    currency: CurrencyCode;
+    asOf: IsoDateTime;
+    provider: string;
+  };
   /** Value in the base currency at full precision, if conversion succeeded. */
   converted?: DecimalString;
   conversion?: { rate: DecimalString; inverted: boolean; asOf: IsoDateTime; provider: string };

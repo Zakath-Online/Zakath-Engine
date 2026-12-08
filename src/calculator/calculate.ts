@@ -21,6 +21,7 @@ import type {
 import { minorUnitsFor } from '../utils/currency.js';
 import { roundTo, sum, toDecimal, toPlain, type Dec } from '../utils/decimal.js';
 import { convertToBase, type ValuationContext } from '../valuations/convert.js';
+import { valueMetalWeight } from '../valuations/metal.js';
 import { ENGINE_VERSION, RESULT_SCHEMA_VERSION } from '../version.js';
 import { validateInput } from './validate-input.js';
 
@@ -80,47 +81,95 @@ function checkMethodology(methodology: MethodologyConfig | null, issues: Issue[]
 
 type Entry = { kind: 'asset'; entry: AssetEntry } | { kind: 'liability'; entry: LiabilityEntry };
 
+interface LineContext {
+  ctx: ValuationContext;
+  metalPrices: readonly MetalPrice[];
+  methodology: MethodologyConfig | null;
+  issues: Issue[];
+  ratesUsed: Set<ExchangeRate>;
+  metalPricesUsed: Set<MetalPrice>;
+}
+
+/** Values an entry in the base currency, filling in the breakdown line as it goes. */
+function valueEntry(
+  item: Entry,
+  path: string,
+  line: BreakdownLine,
+  lc: LineContext,
+): Dec | undefined {
+  const weight = item.kind === 'asset' ? item.entry.weight : undefined;
+  if (weight) {
+    line.weight = weight;
+    const v = valueMetalWeight(
+      weight.metal,
+      weight.grams,
+      lc.metalPrices,
+      lc.ctx,
+      `${path}.weight`,
+      'a weight-based asset',
+    );
+    if (!v.ok) {
+      lc.issues.push(v.issue);
+      return undefined;
+    }
+    const { price } = v;
+    line.original = {
+      amount: toPlain(toDecimal(price.pricePerGram).times(toDecimal(weight.grams))),
+      currency: price.currency,
+    };
+    line.metalValuation = {
+      pricePerGram: price.pricePerGram,
+      currency: price.currency,
+      asOf: price.asOf,
+      provider: price.source.provider,
+    };
+    lc.metalPricesUsed.add(price);
+    if (v.rateUsed) lc.ratesUsed.add(v.rateUsed);
+    return v.value;
+  }
+
+  const value = item.entry.value;
+  if (value === undefined) return undefined; // rejected earlier by validateInput
+  line.original = value;
+  const conv = convertToBase(value, lc.ctx, `${path}.value`);
+  if (!conv.ok) {
+    lc.issues.push(conv.issue);
+    return undefined;
+  }
+  if (conv.detail) line.conversion = conv.detail;
+  if (conv.rateUsed) lc.ratesUsed.add(conv.rateUsed);
+  return conv.value;
+}
+
 function buildLine(
   item: Entry,
   index: number,
-  ctx: ValuationContext,
-  methodology: MethodologyConfig | null,
-  issues: Issue[],
-  ratesUsed: Set<ExchangeRate>,
+  lc: LineContext,
 ): { line: BreakdownLine; contribution?: Dec; converted?: Dec } {
   const { entry, kind } = item;
   const path = `${kind === 'asset' ? 'assets' : 'liabilities'}.${index}`;
-  const line: BreakdownLine = {
-    kind,
-    refId: entry.id,
-    category: entry.category,
-    original: entry.value,
-  };
+  const line: BreakdownLine = { kind, refId: entry.id, category: entry.category };
   if (entry.label !== undefined) line.label = entry.label;
 
-  const conv = convertToBase(entry.value, ctx, `${path}.value`);
-  if (!conv.ok) {
-    issues.push(conv.issue);
-    return { line };
-  }
-  line.converted = toPlain(conv.value);
-  if (conv.detail) line.conversion = conv.detail;
-  if (conv.rateUsed) ratesUsed.add(conv.rateUsed);
-  if (!methodology) return { line, converted: conv.value };
+  const converted = valueEntry(item, path, line, lc);
+  if (converted === undefined) return { line };
+  line.converted = toPlain(converted);
+  const { methodology } = lc;
+  if (!methodology) return { line, converted };
 
   const applied =
     item.kind === 'asset'
-      ? applyAssetTreatment(item.entry.category, conv.value, methodology, `${path}.category`)
-      : applyLiabilityTreatment(item.entry.category, conv.value, methodology, `${path}.category`);
+      ? applyAssetTreatment(item.entry.category, converted, methodology, `${path}.category`)
+      : applyLiabilityTreatment(item.entry.category, converted, methodology, `${path}.category`);
   if (!applied.ok) {
-    issues.push(applied.issue);
-    return { line, converted: conv.value };
+    lc.issues.push(applied.issue);
+    return { line, converted };
   }
   const amount = 'contribution' in applied ? applied.contribution : applied.deduction;
   line.treatment = applied.treatment;
   if (applied.proportion !== undefined) line.proportion = applied.proportion;
   line.contribution = toPlain(amount);
-  return { line, converted: conv.value, contribution: amount };
+  return { line, converted, contribution: amount };
 }
 
 /** Sums values only if every entry produced one. */
@@ -143,7 +192,7 @@ export function calculateZakat(
 ): CalculationResult {
   const issues: Issue[] = [];
   const ratesUsed = new Set<ExchangeRate>();
-  const metalPricesUsed: MetalPrice[] = [];
+  const metalPricesUsed = new Set<MetalPrice>();
 
   const result = (
     status: CalculationStatus,
@@ -162,7 +211,7 @@ export function calculateZakat(
     totals: {},
     breakdown: [],
     issues,
-    valuationsUsed: { exchangeRates: [...ratesUsed], metalPrices: metalPricesUsed },
+    valuationsUsed: { exchangeRates: [...ratesUsed], metalPrices: [...metalPricesUsed] },
     ...extra,
   });
 
@@ -179,11 +228,17 @@ export function calculateZakat(
     maxAgeHours: options.maxValuationAgeHours ?? DEFAULT_MAX_VALUATION_AGE_HOURS,
   };
 
-  const assets = input.assets.map((entry, i) =>
-    buildLine({ kind: 'asset', entry }, i, ctx, usable, issues, ratesUsed),
-  );
+  const lc: LineContext = {
+    ctx,
+    metalPrices: input.metalPrices ?? [],
+    methodology: usable,
+    issues,
+    ratesUsed,
+    metalPricesUsed,
+  };
+  const assets = input.assets.map((entry, i) => buildLine({ kind: 'asset', entry }, i, lc));
   const liabilities = input.liabilities.map((entry, i) =>
-    buildLine({ kind: 'liability', entry }, i, ctx, usable, issues, ratesUsed),
+    buildLine({ kind: 'liability', entry }, i, lc),
   );
 
   const gross = sumIfComplete(assets.map((a) => a.converted));
@@ -207,7 +262,8 @@ export function calculateZakat(
       if (nisab.ok) {
         threshold = nisab.threshold;
         comparison = usable.nisab.comparison;
-        metalPricesUsed.push(...nisab.pricesUsed);
+        for (const price of nisab.pricesUsed) metalPricesUsed.add(price);
+        for (const rate of nisab.ratesUsed) ratesUsed.add(rate);
       } else {
         issues.push(...nisab.issues);
       }
