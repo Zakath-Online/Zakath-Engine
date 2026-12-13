@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Publishing workflow: a published GitHub release whose tag matches `package.json` runs `pnpm check` and publishes the package to npm with provenance. The package is no longer marked private.
 - Reference of every issue code, its severity and the path it points to, in `docs/issue-codes.md`.
 - Gold and silver assets can be entered by `weight` (grams), valued from the supplied `metalPrices` with the usual freshness checks. The breakdown records the weight and the price used.
 - Shares and investments can be entered as a `holding` (instrument and quantity), valued from the supplied `securityPrices` with the same freshness and conversion rules. `SecurityPrice` is structurally compatible with `SecurityPriceQuote` in Zakath-Integrations, and prices used are listed in `valuationsUsed.securityPrices`. How shares are treated remains a methodology question.
