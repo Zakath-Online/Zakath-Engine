@@ -128,7 +128,7 @@ const result = calculateZakat(input, methodology, { rounding: { mode: 'half_up' 
 if (result.status === 'blocked') console.log(result.issues); // see docs/issue-codes.md
 ```
 
-See the [runnable examples](examples/README.md) (`pnpm examples`), [docs/calculation-flow.md](docs/calculation-flow.md), [docs/methodology-model.md](docs/methodology-model.md) and [docs/issue-codes.md](docs/issue-codes.md). The package is not yet published to npm; the release process is tracked in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs).
+See the [runnable examples](examples/README.md) (`pnpm examples`), [docs/calculation-flow.md](docs/calculation-flow.md), [docs/methodology-model.md](docs/methodology-model.md) and [docs/issue-codes.md](docs/issue-codes.md). The package is not yet on npm. Publishing is automated on each GitHub release ([`publish.yml`](.github/workflows/publish.yml)); the release process is in [Zakath-Docs](https://github.com/Zakath-Online/Zakath-Docs/blob/main/contributing/releases.md).
 
 ## Testing
 
